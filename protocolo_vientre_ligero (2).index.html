@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocolo Vientre Ligero</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g1:#1A3C2E;--g2:#2D6A4F;--g3:#40916C;--g4:#74C69D;--g5:#D8F3DC;
+  --cr:#FAFAF5;--cd:#F0F0E8;--tx:#1A2E1E;--tm:#4A6741;--tl:#7A9A7A;
+  --dk-bg:#0F1F18;--dk-card:#1A2E22;--dk-border:#2A4A35;--dk-tx:#E8F5E9;--dk-tx2:#A8C4AA;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);transition:background .3s,color .3s;}
+body.dark{background:var(--dk-bg);color:var(--dk-tx);}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+
+/* ── DARK MODE ── */
+body.dark .nav{background:var(--dk-card);border-color:var(--dk-border);}
+body.dark .home-body,body.dark .dbody{background:var(--dk-bg);}
+body.dark .pc{background:var(--dk-card);border-color:var(--dk-border);}
+body.dark .pc.cur{background:linear-gradient(135deg,#1A3C2E,#1F4A35);border-color:var(--g3);}
+body.dark .pc.done{background:#1A3C2E;border-color:var(--g4);}
+body.dark .pc.lock{background:#111F18;border-color:#1A2E22;}
+body.dark .pc-title{color:var(--dk-tx);}
+body.dark .step{background:var(--dk-card);border-color:var(--dk-border);}
+body.dark .step.done{background:#1A3C2E;border-color:var(--g4);}
+body.dark .s-ttl{color:var(--dk-tx);}
+body.dark .s-body{color:var(--dk-tx2);}
+body.dark .prog{background:var(--dk-card);border-color:var(--dk-border);}
+body.dark .prog-bar{background:var(--dk-border);}
+body.dark .feel-block{background:var(--dk-card);border-color:var(--g3);}
+body.dark .feel-ta{background:var(--dk-bg);border-color:var(--dk-border);color:var(--dk-tx);}
+body.dark .comp-btn.off{background:var(--dk-border);color:var(--dk-tx2);}
+body.dark .home-hi{color:var(--dk-tx);}
+body.dark .home-hint{color:var(--dk-tx2);}
+body.dark .overall-prog-card{background:var(--dk-card);border-color:var(--dk-border);}
+body.dark .tip-card{background:var(--dk-card);border-color:var(--dk-border);}
+body.dark .dh{background:var(--dk-card);border-color:var(--dk-border);}
+body.dark .ph-title{color:var(--dk-tx);}
+body.dark .ph-desc{color:var(--dk-tx2);}
+body.dark .day-badge{background:var(--dk-card);border-color:var(--dk-border);color:var(--dk-tx2);}
+
+/* ── NAME SCREEN ── */
+#s-name{background:linear-gradient(160deg,#1A3C2E,#0D2419);align-items:center;justify-content:center;text-align:center;padding:48px 24px;}
+.name-box{background:rgba(255,255,255,.06);border:1px solid rgba(116,198,157,.2);border-radius:20px;padding:36px 28px;max-width:400px;width:100%;}
+.name-emoji{font-size:52px;margin-bottom:16px;}
+.name-title{font-family:'DM Serif Display',serif;font-size:clamp(24px,6vw,36px);color:#fff;line-height:1.2;margin-bottom:10px;}
+.name-title em{color:#74C69D;font-style:italic;}
+.name-sub{font-size:14px;color:rgba(255,255,255,.6);line-height:1.6;margin-bottom:28px;}
+.name-input{width:100%;padding:16px 18px;border-radius:12px;border:2px solid rgba(116,198,157,.3);background:rgba(255,255,255,.08);color:#fff;font-family:'DM Sans',sans-serif;font-size:17px;outline:none;margin-bottom:16px;transition:border .2s;}
+.name-input::placeholder{color:rgba(255,255,255,.35);}
+.name-input:focus{border-color:#74C69D;}
+.name-hint{font-size:12px;color:rgba(255,255,255,.25);margin-top:14px;}
+
+/* ── WELCOME ── */
+#s-welcome{background:linear-gradient(160deg,#1A3C2E,#0D2419);align-items:center;justify-content:center;text-align:center;padding:48px 24px;}
+.badge{display:inline-block;background:rgba(116,198,157,.15);border:1px solid rgba(116,198,157,.3);color:#74C69D;font-size:11px;letter-spacing:3px;text-transform:uppercase;padding:8px 20px;border-radius:100px;margin-bottom:28px;}
+.w-title{font-family:'DM Serif Display',serif;font-size:clamp(34px,7vw,56px);color:#fff;line-height:1.1;margin-bottom:8px;}
+.w-title em{color:#74C69D;font-style:italic;}
+.w-sub{font-size:clamp(15px,3vw,19px);font-style:italic;color:rgba(255,255,255,.6);margin-bottom:36px;}
+.doc-card{background:rgba(255,255,255,.06);border:1px solid rgba(116,198,157,.2);border-radius:16px;padding:18px 24px;display:flex;align-items:center;gap:14px;max-width:360px;margin:0 auto 32px;text-align:left;}
+.doc-av{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#40916C,#74C69D);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.doc-name{font-weight:600;font-size:14px;color:#fff;margin-bottom:2px;}
+.doc-role{font-size:12px;color:#74C69D;line-height:1.4;}
+.w-msg{font-size:15px;color:rgba(255,255,255,.72);max-width:440px;margin:0 auto 32px;line-height:1.7;}
+.w-msg strong{color:#74C69D;}
+.btn-main{background:linear-gradient(135deg,#40916C,#2D6A4F);color:#fff;border:none;padding:18px 44px;border-radius:100px;font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 8px 32px rgba(45,106,79,.5);transition:all .3s;font-family:'DM Sans',sans-serif;}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(45,106,79,.6);}
+
+/* ── NAV ── */
+.nav{background:#fff;border-bottom:1px solid var(--cd);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;transition:background .3s,border .3s;}
+.nav-logo{font-family:'DM Serif Display',serif;font-size:18px;color:var(--g1);}
+body.dark .nav-logo{color:var(--dk-tx);}
+.nav-logo b{color:var(--g3);}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.nav-tag{font-size:12px;color:var(--tl);}
+body.dark .nav-tag{color:var(--dk-tx2);}
+.dark-toggle{background:none;border:1.5px solid var(--cd);border-radius:100px;padding:5px 10px;font-size:14px;cursor:pointer;transition:all .2s;color:var(--tx);}
+body.dark .dark-toggle{border-color:var(--dk-border);color:var(--dk-tx);}
+.dark-toggle:hover{border-color:var(--g3);}
+
+/* ── HOME ── */
+#s-home{background:var(--cr);}
+.home-body{flex:1;padding:20px;max-width:680px;margin:0 auto;width:100%;}
+.home-hi{font-family:'DM Serif Display',serif;font-size:22px;color:var(--g1);margin-bottom:4px;}
+.home-hi span{color:var(--g3);}
+.home-hint{font-size:13px;color:var(--tl);margin-bottom:16px;line-height:1.5;}
+
+/* OVERALL PROGRESS */
+.overall-prog-card{background:#fff;border:1.5px solid var(--cd);border-radius:16px;padding:18px;margin-bottom:16px;transition:background .3s,border .3s;}
+.op-title{font-size:12px;font-weight:600;color:var(--tl);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.op-bar-wrap{height:10px;background:var(--cd);border-radius:100px;overflow:hidden;margin-bottom:8px;}
+.op-bar-fill{height:100%;background:linear-gradient(to right,var(--g3),var(--g4));border-radius:100px;transition:width .6s ease;}
+.op-stats{display:flex;justify-content:space-between;font-size:12px;color:var(--tl);}
+.op-stats span{font-weight:600;color:var(--g3);}
+
+/* DAILY TIP */
+.tip-card{background:#fff;border:1.5px solid var(--g5);border-radius:14px;padding:16px;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start;transition:background .3s,border .3s;}
+.tip-ico{font-size:24px;flex-shrink:0;}
+.tip-label{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--g3);margin-bottom:4px;}
+.tip-text{font-size:13px;color:var(--tm);line-height:1.6;}
+body.dark .tip-text{color:var(--dk-tx2);}
+body.dark .tip-label{color:var(--g4);}
+
+/* PHASE CARDS */
+.pc{background:#fff;border:1.5px solid var(--cd);border-radius:16px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;transition:all .2s;}
+.pc.can{cursor:pointer;}
+.pc.can:hover{border-color:var(--g4);box-shadow:0 4px 20px rgba(45,106,79,.08);}
+.pc.cur{border-color:var(--g3);background:linear-gradient(135deg,#f0fdf4,#fff);}
+.pc.done{border-color:var(--g4);background:var(--g5);}
+.pc.lock{opacity:.6;background:#F4F4F0;cursor:not-allowed;}
+body.dark .pc.lock{background:#111F18;}
+.pc-ic{width:48px;height:48px;border-radius:14px;background:var(--g5);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.pc.done .pc-ic{background:var(--g3);}
+.pc.lock .pc-ic{background:#E4E4E0;}
+body.dark .pc.lock .pc-ic{background:#1A2E22;}
+.pc-info{flex:1;}
+.pc-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--tl);margin-bottom:2px;}
+body.dark .pc-lbl{color:var(--dk-tx2);}
+.pc-title{font-family:'DM Serif Display',serif;font-size:17px;color:var(--g1);margin-bottom:3px;}
+.pc.lock .pc-title{color:#aaa;}
+.pc-st{font-size:12px;color:var(--tl);}
+.pc.cur .pc-st{color:var(--g3);font-weight:600;}
+.pc.done .pc-st{color:var(--g2);font-weight:600;}
+.pc-arr{font-size:16px;color:var(--g4);}
+.pc.lock .pc-arr{color:#ccc;}
+
+/* DAY BADGE */
+.day-badge{display:inline-flex;align-items:center;gap:6px;background:var(--g5);border:1px solid var(--g4);border-radius:100px;padding:4px 10px;font-size:11px;font-weight:600;color:var(--g2);margin-top:4px;}
+
+/* ── UNLOCK CELEBRATION ── */
+#s-unlock{background:linear-gradient(160deg,#1A3C2E,#0D2419);align-items:center;justify-content:center;text-align:center;padding:48px 24px;}
+.unlock-ico{font-size:80px;margin-bottom:20px;animation:bounce 1s ease;}
+.unlock-title{font-family:'DM Serif Display',serif;font-size:clamp(26px,6vw,40px);color:#fff;margin-bottom:12px;line-height:1.2;}
+.unlock-title em{color:#74C69D;font-style:italic;}
+.unlock-msg{font-size:15px;color:rgba(255,255,255,.7);max-width:420px;margin:0 auto 32px;line-height:1.7;}
+.unlock-dr{background:rgba(255,255,255,.06);border:1px solid rgba(116,198,157,.2);border-radius:14px;padding:20px;max-width:400px;margin:0 auto 32px;text-align:left;}
+.unlock-dr-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.unlock-dr-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#40916C,#74C69D);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;flex-shrink:0;}
+.unlock-dr-name{font-size:13px;font-weight:600;color:#74C69D;}
+.unlock-dr-txt{font-size:14px;color:rgba(255,255,255,.8);line-height:1.7;font-style:italic;}
+.confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:999;}
+.confetti-piece{position:absolute;width:10px;height:10px;top:-20px;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+
+/* ── DETAIL ── */
+#s-detail{background:var(--cr);}
+.dh{background:#fff;padding:12px 20px;border-bottom:1px solid var(--cd);display:flex;align-items:center;gap:12px;transition:background .3s,border .3s;}
+.back{background:var(--cd);border:none;padding:8px 16px;border-radius:100px;font-size:13px;font-weight:600;color:var(--tx);cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s;}
+body.dark .back{background:var(--dk-border);color:var(--dk-tx);}
+.dh-lbl{font-size:10px;color:var(--tl);text-transform:uppercase;letter-spacing:1px;}
+.dh-ttl{font-family:'DM Serif Display',serif;font-size:16px;color:var(--g1);}
+body.dark .dh-ttl{color:var(--dk-tx);}
+.dbody{flex:1;padding:20px;max-width:680px;margin:0 auto;width:100%;}
+.ph-num{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--g3);font-weight:600;margin-bottom:6px;}
+.ph-title{font-family:'DM Serif Display',serif;font-size:clamp(22px,5vw,30px);color:var(--g1);line-height:1.2;margin-bottom:8px;}
+.ph-desc{font-size:14px;color:var(--tm);line-height:1.7;border-left:3px solid var(--g4);padding-left:14px;margin-bottom:20px;}
+
+/* DR MESSAGE */
+.dr{background:linear-gradient(135deg,var(--g1),#1F4A35);border-radius:16px;padding:20px;margin-bottom:20px;position:relative;overflow:hidden;}
+.dr::before{content:'"';position:absolute;font-family:'DM Serif Display',serif;font-size:90px;color:rgba(116,198,157,.1);top:-8px;left:10px;line-height:1;}
+.dr-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.dr-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#40916C,#74C69D);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.dr-name{font-size:13px;font-weight:600;color:#74C69D;}
+.dr-role{font-size:11px;color:rgba(255,255,255,.4);}
+.dr-txt{font-size:14px;color:rgba(255,255,255,.85);line-height:1.7;font-style:italic;position:relative;z-index:1;}
+
+/* FEELING RECAP (phase 4) */
+.feel-recap{background:linear-gradient(135deg,#1A3C2E,#1F4A35);border-radius:14px;padding:18px;margin-bottom:20px;}
+.feel-recap-title{font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#74C69D;margin-bottom:10px;}
+.feel-recap-text{font-size:14px;color:rgba(255,255,255,.8);line-height:1.7;font-style:italic;}
+.feel-recap-response{background:rgba(116,198,157,.1);border-radius:10px;padding:14px;margin-top:12px;}
+.feel-recap-response-lbl{font-size:11px;color:#74C69D;font-weight:600;margin-bottom:6px;}
+.feel-recap-response-txt{font-size:13px;color:rgba(255,255,255,.75);line-height:1.6;font-style:italic;}
+
+/* PROGRESS */
+.prog{background:#fff;border:1.5px solid var(--cd);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;transition:background .3s,border .3s;}
+.prog-bar{flex:1;height:8px;background:var(--cd);border-radius:100px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(to right,var(--g3),var(--g4));border-radius:100px;transition:width .4s;}
+.prog-lbl{font-size:13px;font-weight:600;color:var(--g3);white-space:nowrap;}
+
+/* CHECKLIST */
+.cl-hd{font-size:11px;font-weight:600;color:var(--tl);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+body.dark .cl-hd{color:var(--dk-tx2);}
+.step{background:#fff;border:1.5px solid var(--cd);border-radius:14px;padding:16px;margin-bottom:10px;cursor:pointer;transition:all .2s;}
+.step:hover{border-color:var(--g4);}
+.step.done{border-color:var(--g4);background:var(--g5);}
+body.dark .step.done{background:#1A3C2E;}
+.step.just-done{animation:stepPop .3s ease;}
+@keyframes stepPop{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+.s-hd{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.s-ic{width:36px;height:36px;border-radius:10px;background:var(--g5);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.step.done .s-ic{background:var(--g3);}
+.s-ttl{font-weight:600;font-size:14px;color:var(--tx);flex:1;line-height:1.3;}
+.s-chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--cd);display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;flex-shrink:0;transition:all .25s;}
+.step.done .s-chk{background:var(--g3);border-color:var(--g3);color:#fff;}
+.s-body{font-size:14px;color:var(--tm);line-height:1.7;}
+.s-body strong{color:var(--g1);}
+body.dark .s-body strong{color:var(--g4);}
+.s-tip{background:var(--g5);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13px;color:var(--g1);display:flex;gap:8px;align-items:flex-start;}
+body.dark .s-tip{background:#1A3C2E;color:var(--dk-tx2);}
+
+/* FEELING BLOCK */
+.feel-block{background:#fff;border:1.5px solid var(--g4);border-radius:14px;padding:20px;margin-bottom:16px;transition:background .3s;}
+.feel-title{font-family:'DM Serif Display',serif;font-size:17px;color:var(--g1);margin-bottom:6px;}
+body.dark .feel-title{color:var(--dk-tx);}
+.feel-sub{font-size:13px;color:var(--tl);margin-bottom:14px;line-height:1.5;}
+body.dark .feel-sub{color:var(--dk-tx2);}
+.feel-ta{width:100%;padding:14px;border-radius:10px;border:2px solid var(--cd);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--tx);resize:vertical;min-height:120px;outline:none;line-height:1.6;transition:border .2s;background:#fff;}
+.feel-ta:focus{border-color:var(--g3);}
+.feel-count{font-size:12px;color:var(--tl);margin-top:6px;text-align:right;}
+.feel-count.ok{color:var(--g3);font-weight:600;}
+.feel-count.err{color:#e74c3c;}
+
+/* COMPLETE BTN */
+.comp-btn{width:100%;padding:16px;border-radius:12px;border:none;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;cursor:pointer;transition:all .3s;margin:16px 0 32px;}
+.comp-btn.on{background:linear-gradient(135deg,var(--g3),var(--g2));color:#fff;box-shadow:0 8px 24px rgba(45,106,79,.3);}
+.comp-btn.on:hover{transform:translateY(-2px);}
+.comp-btn.off{background:var(--cd);color:var(--tl);cursor:not-allowed;}
+.done-msg{text-align:center;padding:12px 0 32px;color:var(--g3);font-weight:600;font-size:15px;}
+
+/* SHARE BTN */
+.share-btn{width:100%;padding:14px;border-radius:12px;border:2px solid #25D366;background:transparent;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;color:#25D366;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px;}
+.share-btn:hover{background:#25D366;color:#fff;}
+
+/* ── SUCCESS ── */
+#s-success{background:linear-gradient(160deg,var(--g1),#0D2419);align-items:center;justify-content:center;text-align:center;padding:48px 24px;}
+.s-ico{font-size:80px;margin-bottom:20px;animation:bounce 1s ease;}
+.s-title{font-family:'DM Serif Display',serif;font-size:clamp(26px,6vw,42px);color:#fff;margin-bottom:14px;line-height:1.2;}
+.s-title em{color:#74C69D;font-style:italic;}
+.s-txt{font-size:15px;color:rgba(255,255,255,.7);max-width:440px;margin:0 auto 32px;line-height:1.7;}
+.s-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:400px;margin:0 auto 32px;}
+.s-stat{background:rgba(255,255,255,.06);border:1px solid rgba(116,198,157,.2);border-radius:12px;padding:16px;}
+.s-stat-num{font-family:'DM Serif Display',serif;font-size:28px;color:#74C69D;margin-bottom:4px;}
+.s-stat-lbl{font-size:12px;color:rgba(255,255,255,.5);}
+.s-btns{display:flex;flex-direction:column;gap:12px;max-width:360px;margin:0 auto;}
+
+@media(max-width:480px){.home-body,.dbody{padding:16px;}.name-box{padding:28px 20px;}.s-stats{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- NAME -->
+<div id="s-name" class="screen">
+  <div class="name-box">
+    <div class="name-emoji">👋</div>
+    <h2 class="name-title">Antes de comenzar,<br><em>¿cómo puedo llamarte?</em></h2>
+    <p class="name-sub">El Dr. Carlos preparó este protocolo especialmente para vos. Ingresá tu primer nombre para personalizar tu área.</p>
+    <input id="nameInput" class="name-input" type="text" placeholder="Tu primer nombre..." maxlength="30"/>
+    <button class="btn-main" style="width:100%;" id="nameBtn">Continuar →</button>
+    <p class="name-hint">Tus datos quedan solo en tu dispositivo</p>
+  </div>
+</div>
+
+<!-- WELCOME -->
+<div id="s-welcome" class="screen">
+  <div class="badge">✦ Protocolo Personalizado</div>
+  <h1 class="w-title">Protocolo<br><em>Vientre Ligero</em></h1>
+  <p class="w-sub">Tu protocolo de 4 fases está listo</p>
+  <div class="doc-card">
+    <div class="doc-av">🩺</div>
+    <div>
+      <div class="doc-name">Dr. Carlos Ramírez</div>
+      <div class="doc-role">Especialista en Microbiota Intestinal<br>y Desparasitación Natural</div>
+    </div>
+  </div>
+  <p class="w-msg">¡Hola, <strong id="w-name"></strong>! Analicé tus respuestas y preparé tu protocolo personalizado. Seguí cada fase en orden — completá todos los pasos antes de avanzar.</p>
+  <button class="btn-main" onclick="openHome()">Acceder a Mi Protocolo →</button>
+</div>
+
+<!-- HOME -->
+<div id="s-home" class="screen">
+  <div class="nav">
+    <div class="nav-logo">Vientre <b>Ligero</b></div>
+    <div class="nav-right">
+      <div class="nav-tag" id="home-nav-tag"></div>
+      <button class="dark-toggle" onclick="toggleDark()" id="darkBtn">🌙</button>
+    </div>
+  </div>
+  <div class="home-body">
+    <div class="home-hi" id="home-hi"></div>
+    <div class="home-hint">Completá el checklist de cada fase para avanzar. La Fase 4 solo se libera al concluir las 3 anteriores.</div>
+    <div class="overall-prog-card">
+      <div class="op-title">TU PROGRESO GENERAL</div>
+      <div class="op-bar-wrap"><div class="op-bar-fill" id="op-fill" style="width:0%"></div></div>
+      <div class="op-stats"><span id="op-phases">0 de 4 fases completadas</span><span id="op-pct">0%</span></div>
+    </div>
+    <div class="tip-card" id="tipCard"></div>
+    <div id="cards"></div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div id="s-detail" class="screen">
+  <div class="nav">
+    <div class="nav-logo">Vientre <b>Ligero</b></div>
+    <div class="nav-right">
+      <div class="nav-tag" id="d-nav"></div>
+      <button class="dark-toggle" onclick="toggleDark()" id="darkBtn2">🌙</button>
+    </div>
+  </div>
+  <div class="dh">
+    <button class="back" onclick="openHome()">← Volver</button>
+    <div>
+      <div class="dh-lbl" id="d-lbl"></div>
+      <div class="dh-ttl" id="d-ttl"></div>
+    </div>
+  </div>
+  <div class="dbody" id="d-body"></div>
+</div>
+
+<!-- UNLOCK CELEBRATION -->
+<div id="s-unlock" class="screen">
+  <div class="confetti-wrap" id="confettiWrap"></div>
+  <div class="unlock-ico">🔓</div>
+  <h2 class="unlock-title">Fase 4 <em>¡Desbloqueada!</em></h2>
+  <p class="unlock-msg" id="unlock-msg"></p>
+  <div class="unlock-dr">
+    <div class="unlock-dr-hd">
+      <div class="unlock-dr-av">🩺</div>
+      <div>
+        <div class="unlock-dr-name">Dr. Carlos Ramírez</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.4);">Mensaje especial</div>
+      </div>
+    </div>
+    <p class="unlock-dr-txt" id="unlock-dr-txt"></p>
+  </div>
+  <button class="btn-main" onclick="openHome()">Acceder a la Fase 4 →</button>
+</div>
+
+<!-- SUCCESS -->
+<div id="s-success" class="screen">
+  <div class="s-ico">🎉</div>
+  <h2 class="s-title" id="s-title"></h2>
+  <p class="s-txt">¡Completaste las 4 fases del Protocolo Vientre Ligero! Seguí aplicando lo que aprendiste — tu intestino te lo va a agradecer todos los días.</p>
+  <div class="s-stats">
+    <div class="s-stat"><div class="s-stat-num">4</div><div class="s-stat-lbl">Fases completadas</div></div>
+    <div class="s-stat"><div class="s-stat-num">16</div><div class="s-stat-lbl">Pasos realizados</div></div>
+    <div class="s-stat"><div class="s-stat-num">100%</div><div class="s-stat-lbl">Protocolo completo</div></div>
+    <div class="s-stat"><div class="s-stat-num" id="s-days">0</div><div class="s-stat-lbl">Días de jornada</div></div>
+  </div>
+  <div class="s-btns">
+    <button class="share-btn" onclick="shareWhatsApp()">📱 Compartir en WhatsApp</button>
+    <button class="btn-main" onclick="openHome()">Ver Mi Progreso</button>
+  </div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────
+var TIPS = [
+  {ico:'💧',t:'Consejo del Dr. Carlos',txt:'Tomá un vaso de agua tibia con limón al despertar. Es el ritual más simple y poderoso para activar el hígado y preparar el intestino para el día.'},
+  {ico:'🧄',t:'Consejo del Dr. Carlos',txt:'El ajo crudo machacado actúa mejor cuando se toma 30 minutos antes del desayuno. Ese intervalo garantiza que la allicina sea totalmente absorbida por el intestino vacío.'},
+  {ico:'🚶',t:'Consejo del Dr. Carlos',txt:'Una caminata de 20 minutos después del almuerzo es el laxante natural más eficaz que existe. El movimiento físico activa las contracciones intestinales de forma inmediata.'},
+  {ico:'🌿',t:'Consejo del Dr. Carlos',txt:'La infusión de boldo debe beberse tibia, nunca caliente. El calor excesivo destruye parte de los compuestos activos que estimulan la producción de bilis.'},
+  {ico:'😴',t:'Consejo del Dr. Carlos',txt:'El intestino hace su mantenimiento nocturno entre las 23h y las 3h. Dormir antes de las 23h es una de las mejores cosas que podés hacer por tu salud intestinal.'},
+  {ico:'🎃',t:'Consejo del Dr. Carlos',txt:'Masticá las semillas de calabaza despacio y completamente. La cucurbitacina solo se libera con la masticación — tragárselas enteras no tiene el mismo efecto.'},
+  {ico:'💛',t:'Consejo del Dr. Carlos',txt:'Siempre usá cúrcuma con pimienta negra. Sin la piperina de la pimienta, el organismo absorbe menos del 5% de la curcumina. Con ella, la absorción sube a casi el 100%.'}
+];
+
+var PH = [
+  {
+    num:'Fase 01',ico:'🌿',title:'Limpieza Intestinal',
+    desc:'Antes de eliminar los parásitos, necesitamos preparar el terreno. Esta fase remueve las toxinas acumuladas y el residuo viejo pegado en las paredes del intestino. Duración: 3 días.',
+    dr:'Sé que querés empezar ya a eliminar los parásitos. Pero sin esta limpieza primero, siguen escondidos detrás del residuo acumulado. Muchas mujeres ya sienten el intestino más liviano desde el primer día. Confiá en el proceso.',
+    drUnlock:'',
+    steps:[
+      {ico:'💧',t:'Agua con Limón en Ayunas — 3 días',b:'Al despertar, tomá <strong>1 vaso grande (300ml) de agua tibia con el jugo de medio limón</strong>. Luego a lo largo del día tomá otros <strong>2 litros de agua</strong>. El ácido cítrico del limón activa el hígado y estimula la producción de bilis — que actúa como detergente natural, disolviendo el residuo acumulado en las paredes del intestino.',tip:'Tomalo con bombilla/pitillo — el ácido del limón es fuerte para el esmalte dental con uso diario.'},
+      {ico:'🌿',t:'Infusión de Boldo con Hinojo — 3 días',b:'Prepará una infusión con <strong>1 cucharadita de boldo + 1 cucharadita de hinojo</strong> en 300ml de agua hirviendo. Tapá y dejá 5 minutos. Tomala tibia, en ayunas, 15 minutos después del agua con limón. El boldo estimula el hígado. El hinojo relaja la musculatura intestinal y reduce los gases.',tip:'No endulces con azúcar. Miel en pequeña cantidad está permitida. No tomes más de 1 taza por día.'},
+      {ico:'🥗',t:'Alimentación de Limpieza — 3 días',b:'Priorizá: <strong>papaya, piña, kiwi, vegetales cocidos al vapor, arroz integral y huevos</strong>. Evitá: carnes rojas, lácteos, ultraprocesados, frituras y azúcar refinada. La papaya tiene papaína — enzima que disuelve la membrana protectora de los parásitos.',tip:'Comé las semillas de papaya junto con la pulpa. Triturá 1 cucharadita de semillas y mezclala en la fruta — tienen acción antiparasitaria comprobada.'},
+      {ico:'🚶',t:'Caminata + Masaje Abdominal — 3 días',b:'Caminá <strong>20 a 30 minutos por día</strong>, preferentemente después del almuerzo. Después de la caminata, acostáte y hacé el <strong>masaje abdominal</strong>: con las dos manos superpuestas, hacé movimientos circulares en sentido horario por 3 minutos, comenzando por el lado derecho del vientre.',tip:'Repetí el masaje antes de dormir — el intestino trabaja activamente durante la noche.'}
+    ]
+  },
+  {
+    num:'Fase 02',ico:'🧄',title:'Eliminación de los Parásitos',
+    desc:'Con el intestino limpio, es hora de atacar los parásitos con compuestos 100% naturales y caseros. Cada ingrediente actúa de forma diferente — juntos, cubren todos los tipos de invasores. Duración: 7 días.',
+    dr:'Esta es la fase más poderosa del protocolo. El ajo mata por dentro. El clavo paraliza. La cúrcuma daña la membrana. La calabaza ataca el sistema nervioso. Juntos, no dejan salida. Seguí los horarios con precisión.',
+    drUnlock:'',
+    steps:[
+      {ico:'🧄',t:'Ajo Crudo Machacado en Ayunas — 7 días',b:'Machacá <strong>2 dientes de ajo crudo</strong>, dejá reposar <strong>10 minutos</strong> y tragalos enteros con un vaso grande de agua, todas las mañanas en ayunas. La allicina penetra en las células de los parásitos e interrumpe su producción de energía. Actúa especialmente contra Giardia y Blastocystis.',tip:'Los 10 minutos son obligatorios — sin ese tiempo la allicina no se produce. Perdés hasta el 80% del efecto.'},
+      {ico:'🌿',t:'Infusión de Clavo con Canela — 7 días',b:'Herví <strong>5 clavos de olor + 1 rama de canela</strong> en 400ml de agua por 10 minutos. Colá y tomá tibio, <strong>30 minutos después del almuerzo</strong>. El eugenol del clavo destruye los huevos de parásitos. La canela potencia el efecto y regula el tránsito intestinal.',tip:'Usá clavo entero, no en polvo. El clavo en polvo pierde el eugenol durante el procesamiento.'},
+      {ico:'💛',t:'Pasta de Cúrcuma con Pimienta — 7 días',b:'Mezclá <strong>1 cucharadita de cúrcuma en polvo + 1 pizca generosa de pimienta negra + 1 hilo de aceite de oliva extravirgen</strong>. Consumilo junto con la cena, mezclado en la comida. La curcumina daña la membrana de los parásitos. La piperina aumenta en <strong>2.000%</strong> la absorción de la curcumina.',tip:'Sin la pimienta negra, la cúrcuma tiene absorción mínima. Nunca uses cúrcuma sin pimienta en este protocolo.'},
+      {ico:'🎃',t:'Semillas de Calabaza Crudas en Ayunas — 7 días',b:'Consumí <strong>100g de semillas de calabaza crudas</strong> (sin sal, sin tostar) por la mañana, <strong>30 minutos antes del desayuno</strong>. Masticá bien. La cucurbitacina paraliza el sistema nervioso de los parásitos, impidiendo que se fijen o se reproduzcan.',tip:'Las semillas deben ser crudas. El tostado destruye la cucurbitacina. Comprá en casas de productos naturales.'}
+    ]
+  },
+  {
+    num:'Fase 03',ico:'🔬',title:'Regeneración de la Mucosa',
+    desc:'Los parásitos destruyeron la mucosa intestinal — el escudo protector de las paredes del intestino. Esta fase reconstruye todo con ingredientes naturales. Al concluirla, la Fase 4 se desbloqueará. Duración: 7 días.',
+    dr:'Muchas personas paran después de la fase 2 porque ya se sienten mejor. Pero es aquí donde está el secreto de la recuperación definitiva. La mucosa destruida es como un piso lleno de agujeros — sin repararlo, los parásitos vuelven más fácilmente. No saltes esta fase.',
+    drUnlock:'¡Increíble, llegaste hasta aquí! Leí tu relato y estoy muy feliz de saber que estás sintiendo la diferencia. Ahora que tu mucosa se está reconstruyendo, la Fase 4 va a sellar todo — creando una protección permanente para que los parásitos nunca más vuelvan.',
+    steps:[
+      {ico:'🍌',t:'Banana Verde Cocida o Biomasa — 7 días',b:'Consumí <strong>1 banana verde cocida</strong> o <strong>2 cucharadas de biomasa de banana verde</strong> por día, junto con el desayuno. El almidón resistente alimenta las bacterias benéficas del intestino — exactamente lo que reconstruye la mucosa. También reduce la inflamación y mejora el tránsito.',tip:'La biomasa puede encontrarse lista en mercados o hacerse en casa: cocé bananas verdes con cáscara en olla a presión por 10 minutos y batí en licuadora.'},
+      {ico:'🥥',t:'Aceite de Coco Extravirgen — 7 días',b:'Tomá <strong>1 cucharada de aceite de coco extravirgen</strong> en ayunas, todas las mañanas. El ácido láurico tiene acción antiinflamatoria directa en la pared del intestino y estimula la producción de moco protector — la primera capa de la mucosa.',tip:'Usá solo aceite de coco extravirgen prensado en frío. El aceite refinado no tiene la misma concentración de ácido láurico.'},
+      {ico:'🍖',t:'Caldo de Huesos Casero — 7 días',b:'Herví <strong>huesos de pollo o res</strong> con agua, sal, ajo y hierbas por al menos 4 horas a fuego bajo. Tomá 1 taza por día, preferentemente en la cena. El colágeno y la glutamina liberados durante la cocción son los principales nutrientes que las células de la mucosa usan para regenerarse.',tip:'Agregá un hilo de vinagre de manzana al agua de cocción — extrae más minerales de los huesos. Podés congelar en recipientes y usar a lo largo de la semana.'},
+      {ico:'🍯',t:'Miel Cruda con Canela en Ayunas — 7 días',b:'Mezclá <strong>1 cucharada de miel cruda + 1 pizca de canela en polvo</strong> en un vaso de agua tibia. Tomalo todos los días por la mañana, en ayunas, 20 minutos antes de cualquier alimento. La miel cruda tiene acción antibacteriana y cicatrizante directa en la mucosa intestinal. La canela potencia el efecto antiinflamatorio y ayuda a regular el tránsito.',tip:'Usá solo miel cruda sin procesar — la miel industrializada pierde los compuestos activos durante el calentamiento. Comprá en ferias o tiendas naturales.'}
+    ]
+  },
+  {
+    num:'Fase 04',ico:'🛡️',title:'Blindaje Natural',
+    desc:'Tu intestino está limpio, los parásitos fueron eliminados y la mucosa está reconstruida. Ahora vamos a crear una protección permanente para que nunca más vuelvan.',
+    dr:'Llegamos a la fase final. Muchas mujeres que atendí estuvieron bien por algunas semanas y después volvieron con los mismos síntomas. ¿Sabés por qué? Porque no crearon el blindaje. No cometas ese error. Lo que vas a aprender aquí va a proteger tu intestino para siempre.',
+    drUnlock:'',
+    steps:[
+      {ico:'🧅',t:'Alimentos Antiparasitarios en el Día a Día',b:'Incorporá permanentemente: <strong>1 diente de ajo crudo machacado por día, cebolla cruda en ensaladas, cúrcuma con pimienta en condimentos y jengibre fresco en infusiones</strong>. Estos alimentos crean un ambiente intestinal continuamente hostil para los parásitos.',tip:'Variá a lo largo de la semana: ajo el lunes, cebolla cruda el martes, cúrcuma en el almuerzo, jengibre en la infusión de la tarde. Lo importante es la constancia.'},
+      {ico:'🥒',t:'Higienización Correcta de Frutas y Verduras',b:'Higienizá <strong>todas las frutas y verduras</strong> con <strong>1 cucharada de bicarbonato de sodio en 1 litro de agua</strong> — dejá en remojo por 15 minutos. O usá <strong>vinagre de manzana</strong> en la misma proporción. Esta práctica elimina hasta el 98% de los huevos de parásitos.',tip:'No uses agua con lavandina/cloro ni jabón — la película de los alimentos absorbe el producto. El bicarbonato y el vinagre son seguros.'},
+      {ico:'😴',t:'Rutina de Sueño Reparador',b:'Dormí entre <strong>7 y 8 horas por noche</strong>, siempre al mismo horario. El intestino produce el <strong>90% de la serotonina</strong> del cuerpo. Cuando está sano, el sueño mejora — y cuando el sueño mejora, el intestino se autorrepara durante la noche.',tip:'Evitá las pantallas 1 hora antes de dormir. La luz azul inhibe la melatonina — la hormona que regula el intestino nocturno.'},
+      {ico:'📅',t:'Mantenimiento Preventivo Trimestral',b:'Cada <strong>3 meses</strong>, repetí la <strong>Fase 1 completa por 3 días</strong>. Marcá ya en tu calendario los próximos 4 ciclos del año. Las personas que hacen el mantenimiento trimestral raramente vuelven con los mismos síntomas.',tip:'Poné un recordatorio en el celular ahora: 3 meses a partir de hoy. Es lo único que va a garantizar que todo lo que conquistaste permanezca para siempre.'}
+    ]
+  }
+];
+
+// ── STATE ─────────────────────────────────────────────────
+var ST = {
+  completed:[false,false,false,false],
+  done:[[false,false,false,false],[false,false,false,false],[false,false,false,false],[false,false,false,false]],
+  feeling:'',
+  startDate: Date.now(),
+  dark: false
+};
+
+function loadST(){
+  try{ var r=localStorage.getItem('bl5'); if(r) ST=JSON.parse(r); }catch(e){}
+}
+function saveST(){
+  try{ localStorage.setItem('bl5',JSON.stringify(ST)); }catch(e){}
+}
+function getName(){
+  try{ return localStorage.getItem('bl_name')||''; }catch(e){ return ''; }
+}
+function setName(n){
+  try{ localStorage.setItem('bl_name',n); }catch(e){}
+}
+
+// ── DARK MODE ─────────────────────────────────────────────
+function toggleDark(){
+  ST.dark = !ST.dark;
+  saveST();
+  applyDark();
+}
+function applyDark(){
+  if(ST.dark){
+    document.body.classList.add('dark');
+    document.querySelectorAll('.dark-toggle').forEach(function(b){ b.textContent='☀️'; });
+  } else {
+    document.body.classList.remove('dark');
+    document.querySelectorAll('.dark-toggle').forEach(function(b){ b.textContent='🌙'; });
+  }
+}
+
+// ── NAVIGATION ────────────────────────────────────────────
+function show(id){
+  ['s-name','s-welcome','s-home','s-detail','s-unlock','s-success'].forEach(function(s){
+    var el=document.getElementById(s);
+    if(el) el.style.display='none';
+  });
+  var t=document.getElementById(id);
+  if(t){
+    t.style.display='flex';
+    t.style.flexDirection='column';
+    if(['s-name','s-welcome','s-unlock','s-success'].indexOf(id)>-1){
+      t.style.alignItems='center';
+      t.style.justifyContent='center';
+    }
+    window.scrollTo(0,0);
+  }
+}
+
+// ── NAME ─────────────────────────────────────────────────
+function doSaveName(){
+  var val=document.getElementById('nameInput').value.trim();
+  if(!val){
+    document.getElementById('nameInput').style.borderColor='#e74c3c';
+    return;
+  }
+  var name=val.charAt(0).toUpperCase()+val.slice(1).toLowerCase();
+  setName(name);
+  showWelcome();
+}
+
+function showWelcome(){
+  document.getElementById('w-name').textContent=getName();
+  show('s-welcome');
+}
+
+// ── HOME ─────────────────────────────────────────────────
+function openHome(){
+  var name=getName();
+  document.getElementById('home-nav-tag').textContent='Área de '+name;
+  document.getElementById('home-hi').innerHTML='¡Hola, <span>'+name+'</span>! Tu protocolo está activo 👋';
+  updateOverallProgress();
+  renderTip();
+  buildCards();
+  show('s-home');
+}
+
+function updateOverallProgress(){
+  var done=0;
+  for(var i=0;i<ST.completed.length;i++) if(ST.completed[i]) done++;
+  var pct=Math.round(done/4*100);
+  document.getElementById('op-fill').style.width=pct+'%';
+  document.getElementById('op-phases').textContent=done+' de 4 fases completadas';
+  document.getElementById('op-pct').textContent=pct+'%';
+}
+
+function renderTip(){
+  var day=Math.floor((Date.now()-ST.startDate)/(24*60*60*1000));
+  var tip=TIPS[day%TIPS.length];
+  document.getElementById('tipCard').innerHTML=
+    '<div class="tip-ico">'+tip.ico+'</div>'
+    +'<div><div class="tip-label">'+tip.t+'</div><div class="tip-text">'+tip.txt+'</div></div>';
+}
+
+function phStatus(i){
+  if(ST.completed[i]) return 'done';
+  if(i<3) return 'active';
+  if(ST.completed[0]&&ST.completed[1]&&ST.completed[2]) return 'active';
+  return 'lock';
+}
+
+function getDaysBadge(i){
+  if(!ST.completed[i] && phStatus(i)==='active'){
+    var doneCount=0;
+    for(var j=0;j<ST.done[i].length;j++) if(ST.done[i][j]) doneCount++;
+    if(doneCount>0){
+      var days=Math.floor((Date.now()-ST.startDate)/(24*60*60*1000))+1;
+      return '<div class="day-badge">📅 Dia '+days+' da jornada</div>';
+    }
+  }
+  return '';
+}
+
+function buildCards(){
+  var html='';
+  for(var i=0;i<PH.length;i++){
+    var ph=PH[i]; var st=phStatus(i);
+    var doneCnt=0;
+    for(var j=0;j<ST.done[i].length;j++) if(ST.done[i][j]) doneCnt++;
+    var total=ph.steps.length;
+
+    if(st==='lock'){
+      html+='<div class="pc lock">'
+        +'<div class="pc-ic">🔒</div>'
+        +'<div class="pc-info"><div class="pc-lbl">'+ph.num+'</div><div class="pc-title">'+ph.title+'</div><div class="pc-st">Conclua as 3 fases anteriores para desbloquear</div></div>'
+        +'<div class="pc-arr">🔒</div></div>';
+    } else if(st==='active'){
+      html+='<div class="pc cur can" onclick="openDetail('+i+')">'
+        +'<div class="pc-ic">'+ph.ico+'</div>'
+        +'<div class="pc-info"><div class="pc-lbl">'+ph.num+'</div><div class="pc-title">'+ph.title+'</div>'
+        +'<div class="pc-st">'+doneCnt+'/'+total+' pasos completados</div>'
+        +getDaysBadge(i)
+        +'</div>'
+        +'<div class="pc-arr">→</div></div>';
+    } else {
+      html+='<div class="pc done can" onclick="openDetail('+i+')">'
+        +'<div class="pc-ic">✅</div>'
+        +'<div class="pc-info"><div class="pc-lbl">'+ph.num+'</div><div class="pc-title">'+ph.title+'</div><div class="pc-st">✓ Fase completada!</div></div>'
+        +'<div class="pc-arr">→</div></div>';
+    }
+  }
+  document.getElementById('cards').innerHTML=html;
+}
+
+// ── DETAIL ────────────────────────────────────────────────
+var curPhase=0;
+
+function openDetail(i){
+  curPhase=i;
+  var ph=PH[i]; var st=phStatus(i);
+  var doneCnt=0;
+  for(var j=0;j<ST.done[i].length;j++) if(ST.done[i][j]) doneCnt++;
+  var total=ph.steps.length;
+  var allDone=doneCnt===total;
+  var pct=Math.round(doneCnt/total*100);
+  var name=getName();
+  var isCompleted=st==='done';
+
+  document.getElementById('d-nav').textContent='Fase '+(i+1)+' de 4';
+  document.getElementById('d-lbl').textContent=ph.num;
+  document.getElementById('d-ttl').textContent=ph.title;
+
+  // Steps
+  var stepsHtml='';
+  for(var s=0;s<ph.steps.length;s++){
+    var step=ph.steps[s]; var isDone=ST.done[i][s];
+    stepsHtml+='<div class="step'+(isDone?' done':'')+'" id="step-'+i+'-'+s+'" onclick="toggleStep('+i+','+s+')">'
+      +'<div class="s-hd"><div class="s-ic">'+step.ico+'</div><div class="s-ttl">'+step.t+'</div><div class="s-chk">'+(isDone?'✓':'')+'</div></div>'
+      +'<div class="s-body">'+step.b+'</div>'
+      +'<div class="s-tip"><span>💡</span><span>'+step.tip+'</span></div>'
+      +'</div>';
+  }
+
+  // Feeling for phase 3
+  var feelHtml='';
+  if(i===2 && !isCompleted){
+    var feelVal=ST.feeling||''; var feelLen=feelVal.length; var feelOk=feelLen>=100;
+    feelHtml='<div class="feel-block">'
+      +'<div class="feel-title">💬 ¿Cómo te estás sintiendo hasta aquí?</div>'
+      +'<div class="feel-sub">Este relato es <strong>obligatorio para desbloquear la Fase 4</strong>. Contale al Dr. Carlos cómo está respondiendo tu intestino. Mínimo de 100 caracteres.</div>'
+      +'<textarea id="feelTa" class="feel-ta" placeholder="Describí cómo está respondiendo tu intestino, cómo está tu energía, disposición, vientre... ¡Sé específica!" oninput="updateFeel(this)">'+feelVal+'</textarea>'
+      +'<div class="feel-count'+(feelOk?' ok':feelLen>0?' err':'')+'" id="feelCount">'
+      +(feelLen>0?(feelOk?'✓ '+feelLen+' caracteres — ¡La Fase 4 se desbloqueará al concluir!':feelLen+'/100 caracteres mínimos'):'0/100 caracteres mínimos')
+      +'</div></div>';
+  }
+
+  // Feeling recap for phase 4
+  var feelRecapHtml='';
+  if(i===3 && ST.feeling && ST.feeling.length>=100){
+    feelRecapHtml='<div class="feel-recap">'
+      +'<div class="feel-recap-title">💬 TU RELATO DE LA FASE 3</div>'
+      +'<div class="feel-recap-text">"'+ST.feeling+'"</div>'
+      +'<div class="feel-recap-response">'
+      +'<div class="feel-recap-response-lbl">🩺 Respuesta del Dr. Carlos</div>'
+      +'<div class="feel-recap-response-txt">'+name+', ¡estoy muy feliz de leer esto! Lo que estás sintiendo es exactamente lo que pasa cuando el organismo empieza a liberarse de los parásitos. Ahora en la Fase 4 vamos a sellar este resultado para siempre. ¡Estás en el camino correcto!</div>'
+      +'</div></div>';
+  }
+
+  // Button
+  var canComplete=isCompleted?false:(i===2?(allDone&&(ST.feeling||'').length>=100):allDone);
+  var btnTxt=allDone
+    ?(i===2?((ST.feeling||'').length>=100?'✓ Completar Fase y Desbloquear Fase 4':'Escribí tu relato para desbloquear la Fase 4')
+      :(i===3?'✓ Completar el Protocolo Completo':'✓ Completar Fase'))
+    :'Marcá todos los '+total+' pasos para completar';
+  var btnHtml=isCompleted
+    ?'<div class="done-msg">✅ ¡Fase completada con éxito!</div>'
+    :'<button class="comp-btn '+(canComplete?'on':'off')+'" id="compBtn" onclick="'+(canComplete?'compPhase('+i+')':'showWarn('+i+')')+'">'
+    +btnTxt+'</button>';
+
+  document.getElementById('d-body').innerHTML=
+    '<div class="ph-num">'+ph.num+'</div>'
+    +'<h2 class="ph-title">'+ph.title+'</h2>'
+    +'<p class="ph-desc">'+ph.desc+'</p>'
+    +'<div class="dr"><div class="dr-hd"><div class="dr-av">🩺</div><div><div class="dr-name">Dr. Carlos Ramírez</div><div class="dr-role">Mensaje para '+name+'</div></div></div><p class="dr-txt">'+ph.dr+'</p></div>'
+    +feelRecapHtml
+    +'<div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div><div class="prog-lbl">'+doneCnt+'/'+total+' pasos</div></div>'
+    +'<div class="cl-hd">CHECKLIST DE LA FASE</div>'
+    +stepsHtml
+    +feelHtml
+    +btnHtml;
+
+  show('s-detail');
+}
+
+function updateFeel(ta){
+  var len=ta.value.length; ST.feeling=ta.value; saveST();
+  var ok=len>=100;
+  var el=document.getElementById('feelCount');
+  if(el){
+    el.textContent=ok?'✓ '+len+' caracteres — Fase 4 será desbloqueada ao concluir!':len+'/100 caracteres mínimos';
+    el.className='feel-count'+(ok?' ok':' err');
+  }
+  // Update button
+  var allDone=true;
+  for(var j=0;j<ST.done[curPhase].length;j++) if(!ST.done[curPhase][j]){ allDone=false; break; }
+  var canComplete=allDone&&ok;
+  var btn=document.getElementById('compBtn');
+  if(btn){
+    btn.className='comp-btn '+(canComplete?'on':'off');
+    btn.textContent=canComplete?'✓ Completar Fase y Desbloquear Fase 4':'Escribí tu relato para desbloquear la Fase 4';
+    btn.onclick=canComplete?function(){compPhase(2);}:function(){showWarn(2);};
+  }
+}
+
+function toggleStep(pi,si){
+  ST.done[pi][si]=!ST.done[pi][si];
+  saveST();
+  // Animate
+  var el=document.getElementById('step-'+pi+'-'+si);
+  if(el){
+    el.classList.toggle('done',ST.done[pi][si]);
+    el.querySelector('.s-chk').textContent=ST.done[pi][si]?'✓':'';
+    el.querySelector('.s-chk').style.background=ST.done[pi][si]?'var(--g3)':'';
+    el.querySelector('.s-chk').style.borderColor=ST.done[pi][si]?'var(--g3)':'';
+    el.querySelector('.s-chk').style.color=ST.done[pi][si]?'#fff':'transparent';
+    el.querySelector('.s-ic').style.background=ST.done[pi][si]?'var(--g3)':'var(--g5)';
+    if(ST.done[pi][si]){
+      el.classList.add('just-done');
+      setTimeout(function(){ el.classList.remove('just-done'); },300);
+    }
+  }
+  // Update progress bar
+  var doneCnt=0;
+  for(var j=0;j<ST.done[pi].length;j++) if(ST.done[pi][j]) doneCnt++;
+  var total=PH[pi].steps.length;
+  var pct=Math.round(doneCnt/total*100);
+  var pb=document.querySelector('.prog-fill');
+  if(pb) pb.style.width=pct+'%';
+  var pl=document.querySelector('.prog-lbl');
+  if(pl) pl.textContent=doneCnt+'/'+total+' pasos';
+  // Update complete button
+  var allDone=doneCnt===total;
+  var feelOk=pi===2?(ST.feeling||'').length>=100:true;
+  var canComplete=allDone&&feelOk;
+  var btn=document.getElementById('compBtn');
+  if(btn){
+    btn.className='comp-btn '+(canComplete?'on':'off');
+    if(allDone){
+      if(pi===2){
+        btn.textContent=feelOk?'✓ Completar Fase y Desbloquear Fase 4':'Escribí tu relato para desbloquear la Fase 4';
+      } else if(pi===3){
+        btn.textContent='✓ Completar el Protocolo Completo';
+      } else {
+        btn.textContent='✓ Completar Fase';
+      }
+    } else {
+      btn.textContent='Marcá todos los '+total+' pasos para completar';
+    }
+    btn.onclick=canComplete?function(){compPhase(pi);}:function(){showWarn(pi);};
+  }
+}
+
+function compPhase(i){
+  var allDone=true;
+  for(var j=0;j<ST.done[i].length;j++) if(!ST.done[i][j]){allDone=false;break;}
+  if(!allDone){alert('¡Marcá todos los pasos del checklist! ✅');return;}
+  if(i===2&&(ST.feeling||'').length<100){alert('¡Escribí tu relato antes de desbloquear la Fase 4! 💬');return;}
+  ST.completed[i]=true; saveST();
+  if(i===2){
+    showUnlock();
+  } else if(i===3){
+    showSuccess();
+  } else {
+    openHome();
+  }
+}
+
+function showWarn(i){
+  var allDone=true;
+  for(var j=0;j<ST.done[i].length;j++) if(!ST.done[i][j]){allDone=false;break;}
+  if(!allDone){alert('¡Marcá todos los pasos del checklist antes de avanzar! ✅');return;}
+  if(i===2&&(ST.feeling||'').length<100){alert('¡Escribí tu relato con al menos 100 caracteres! 💬');return;}
+}
+
+// ── UNLOCK CELEBRATION ────────────────────────────────────
+function showUnlock(){
+  var name=getName();
+  document.getElementById('unlock-msg').textContent=name+', ¡completaste las 3 primeras fases y desbloqueaste la fase final del protocolo! Ahora vamos a crear la protección permanente para tu intestino.';
+  document.getElementById('unlock-dr-txt').textContent='¡Increíble, '+name+'! Leí tu relato y estoy muy feliz de saber que estás sintiendo la diferencia. Ahora en la Fase 4 vamos a sellar todo — creando una protección permanente para que los parásitos nunca más vuelvan. ¡Ya casi llegás!';
+  spawnConfetti();
+  show('s-unlock');
+}
+
+function spawnConfetti(){
+  var wrap=document.getElementById('confettiWrap');
+  wrap.innerHTML='';
+  var colors=['#74C69D','#40916C','#D8F3DC','#fff','#B7E4C7','#52B788'];
+  for(var i=0;i<60;i++){
+    var p=document.createElement('div');
+    p.className='confetti-piece';
+    var size=(Math.random()*10+6)+'px';
+    p.style.cssText='width:'+size+';height:'+size
+      +';left:'+(Math.random()*100)+'%'
+      +';background:'+colors[Math.floor(Math.random()*colors.length)]
+      +';border-radius:'+(Math.random()>0.5?'50%':'2px')
+      +';animation-duration:'+(Math.random()*2+2)+'s'
+      +';animation-delay:'+(Math.random()*1)+'s;';
+    wrap.appendChild(p);
+  }
+  setTimeout(function(){ wrap.innerHTML=''; },4000);
+}
+
+// ── SUCCESS ───────────────────────────────────────────────
+function showSuccess(){
+  var name=getName();
+  document.getElementById('s-title').innerHTML=name+', ¡tu Protocolo está <em>Completado!</em>';
+  var days=Math.floor((Date.now()-ST.startDate)/(24*60*60*1000))+1;
+  document.getElementById('s-days').textContent=days;
+  spawnConfetti();
+  show('s-success');
+}
+
+function shareWhatsApp(){
+  var name=getName();
+  var msg='🎉 ¡Completé el Protocolo Vientre Ligero del Dr. Carlos!\n\n'
+    +'✅ 4 fases completadas\n'
+    +'🌿 100% natural y casero\n'
+    +'💚 ¡Mi intestino nunca estuvo tan bien!\n\n'
+    +'Si sufrís de intestino bloqueado, hacé el diagnóstico gratuito: [TU LINK AQUÍ]';
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+
+// ── BOOT ─────────────────────────────────────────────────
+loadST();
+applyDark();
+
+var name=getName();
+if(name){ showWelcome(); } else { show('s-name'); }
+
+document.getElementById('nameInput').addEventListener('keypress',function(e){ if(e.key==='Enter') doSaveName(); });
+document.getElementById('nameBtn').addEventListener('click',doSaveName);
+</script>
+</body>
+</html>
